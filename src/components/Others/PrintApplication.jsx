@@ -117,6 +117,18 @@ function PrintApplication({ student }) {
                                         />
                                     )}
 
+                                    {/* SCLR Test Score */}
+                                    <LabeledBox
+                                        label="SCLR Test Score %"
+                                        value={
+                                            student.sclr_test_score === null ||
+                                            student.sclr_test_score === undefined ||
+                                            student.sclr_test_score === ""
+                                                ? "Pending"
+                                                : `${student.sclr_test_score}%`
+                                        }
+                                    />
+
                                 </div>
                             </div>
                         </div>

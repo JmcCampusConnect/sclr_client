@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { Download } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import FilterSection from "../../components/SclrAdministration/FilterSection";
@@ -38,6 +38,9 @@ function SclrAdministration() {
     });
     const [searchTerm, setSearchTerm] = useState("");
     const [searchedStudents, setSearchedStudents] = useState([]);
+    const [testScoreFile, setTestScoreFile] = useState(null);
+    const [isUploadingTestScores, setIsUploadingTestScores] = useState(false);
+    const testScoreFileInputRef = useRef(null);
 
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1);
@@ -295,6 +298,34 @@ function SclrAdministration() {
         }
     };
 
+    const handleTestScoreUpload = async () => {
+
+        if (!testScoreFile) return;
+
+        const formData = new FormData();
+        formData.append('excelFile', testScoreFile);
+        setIsUploadingTestScores(true);
+
+        try {
+            const response = await axios.post(
+                `${apiUrl}/api/admin/application/uploadSclrTestScores`,
+                formData
+            );
+            const { matchedApplications, updatedApplications } = response.data;
+            alert(
+                `Upload complete.\nMatched applications: ${matchedApplications}\nUpdated applications: ${updatedApplications}`
+            );
+            setTestScoreFile(null);
+            if (testScoreFileInputRef.current) testScoreFileInputRef.current.value = '';
+            await fetchData();
+        } catch (err) {
+            console.error("Error uploading SCLR test scores:", err);
+            alert(err.response?.data?.message || "Failed to upload SCLR test scores.");
+        } finally {
+            setIsUploadingTestScores(false);
+        }
+    };
+
     const isViewPage = location.pathname.endsWith("/view");
 
     const openAcceptModal = (student) => {
@@ -351,25 +382,69 @@ function SclrAdministration() {
                         </h1>
                     </header>
 
+
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
-                        <div className="flex flex-col sm:flex-row items-center gap-4 w-full">
-                            <div className="flex justify-end gap-4 w-full">
-                                <button
-                                    onClick={handleDownloadExcel}
-                                    className="inline-flex items-center justify-center px-4 py-2 text-sm lg:text-base font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150"
-                                >
-                                    <Download className="w-4 h-4 mr-2" />
-                                    Download Excel
-                                </button>
-                                <button
-                                    className={primaryButtonClass}
-                                    onClick={() => navigate(`/admin/rejectApplications`)}
-                                >
-                                    Reject Ineligible Applications
-                                </button>
-                            </div>
+
+                        {/* Left Side Actions */}
+                        <div className="flex flex-wrap items-center gap-4">
+                            <button
+                                onClick={handleDownloadExcel}
+                                className="inline-flex items-center justify-center px-4 py-2 text-sm lg:text-base font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150"
+                            >
+                                <Download className="w-4 h-4 mr-2" />
+                                Download Excel
+                            </button>
+
+                            <button
+                                className={primaryButtonClass}
+                                onClick={() => navigate(`/admin/rejectApplications`)}
+                            >
+                                Reject Ineligible Applications
+                            </button>
                         </div>
+
+                        {/* Right Side File Upload */}
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <label
+                                htmlFor="sclr-test-score-file"
+                                className="flex items-center gap-3 px-4 py-2.5 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-gray-800 transition min-w-0 flex-1 md:flex-initial md:w-64"
+                            >
+                                <FileSpreadsheet className="w-5 h-5 text-green-600 shrink-0" />
+
+                                <div className="flex flex-col min-w-0">
+                                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate">
+                                        {testScoreFile?.name || "Choose Excel file"}
+                                    </span>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                                        .xlsx or .xls
+                                    </span>
+                                </div>
+                            </label>
+
+                            <input
+                                id="sclr-test-score-file"
+                                ref={testScoreFileInputRef}
+                                type="file"
+                                accept=".xlsx,.xls"
+                                className="hidden"
+                                disabled={isUploadingTestScores}
+                                onChange={(event) =>
+                                    setTestScoreFile(event.target.files?.[0] || null)
+                                }
+                            />
+
+                            <button
+                                type="button"
+                                onClick={handleTestScoreUpload}
+                                disabled={!testScoreFile || isUploadingTestScores}
+                                className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition shrink-0"
+                            >
+                                {isUploadingTestScores ? "Uploading..." : "Upload"}
+                            </button>
+                        </div>
+
                     </div>
+
 
                     <FilterSection
                         filters={filters}

@@ -12,6 +12,7 @@ function QuickRejection() {
 
     const [attendanceLimit, setAttendanceLimit] = useState("");
     const [deeniyathLimit, setDeeniyathLimit] = useState("");
+    const [testScoreLimit, setTestScoreLimit] = useState("");
     const [percentageLimit, setPercentageLimit] = useState("");
     const [arrearLimit, setArrearLimit] = useState("");
     const [incomeLimit, setIncomeLimit] = useState("");
@@ -27,6 +28,11 @@ function QuickRejection() {
                     semesterMarkPercentage:
                         typeof app.semesterMarkPercentage === "number"
                             ? app.semesterMarkPercentage
+                            : -1,
+
+                    sclr_test_score:
+                        typeof app.sclr_test_score === "number"
+                            ? app.sclr_test_score
                             : -1,
 
                     semesterArrear:
@@ -52,11 +58,12 @@ function QuickRejection() {
 
         const aLimit = attendanceLimit !== "" ? Number(attendanceLimit) : null;
         const dLimit = deeniyathLimit !== "" ? Number(deeniyathLimit) : null;
+        const tLimit = testScoreLimit !== "" ? Number(testScoreLimit) : null;
         const pLimit = percentageLimit !== "" ? Number(percentageLimit) : null;
         const arLimit = arrearLimit !== "" ? Number(arrearLimit) : null;
         const incLimit = incomeLimit !== "" ? Number(incomeLimit) : null;
 
-        if (aLimit === null && dLimit === null && pLimit === null && arLimit === null && incLimit === null) {
+        if (aLimit === null && dLimit === null && tLimit === null && pLimit === null && arLimit === null && incLimit === null) {
             setFilteredApps([]);
             return;
         }
@@ -75,6 +82,12 @@ function QuickRejection() {
             if (!matched && dLimit !== null) {
                 const val = Number(app.deeniyathMoralAttendancePercentage ?? app.deeniyathMoralAttendance ?? -1);
                 if (!isNaN(val) && val > -1 && val <= dLimit) matched = true;
+            }
+
+            // SCLR test score <= tLimit
+            if (!matched && tLimit !== null) {
+                const val = Number(app.sclr_test_score ?? -1);
+                if (!isNaN(val) && val >= 0 && val <= tLimit) matched = true;
             }
 
             // Percentage of marks <= pLimit (try semesterMarkPercentage then lastStudiedInstitutionPercentage)
@@ -108,6 +121,7 @@ function QuickRejection() {
     const clearFilters = () => {
         setAttendanceLimit("");
         setDeeniyathLimit("");
+        setTestScoreLimit("");
         setPercentageLimit("");
         setArrearLimit("");
         setIncomeLimit("");
@@ -138,6 +152,13 @@ function QuickRejection() {
                     const val = Number(app.deeniyathMoralAttendancePercentage ?? app.deeniyathMoralAttendance ?? -1);
                     if (!isNaN(val) && val > -1 && val <= Number(deeniyathLimit)) {
                         reasons.push("Shortage of Deeniyath / Moral Attendance");
+                    }
+                }
+
+                if (testScoreLimit !== "") {
+                    const val = Number(app.sclr_test_score ?? -1);
+                    if (!isNaN(val) && val >= 0 && val <= Number(testScoreLimit)) {
+                        reasons.push("Low Percentage in Deeniyath/Moral Exam");
                     }
                 }
 
@@ -263,6 +284,23 @@ function QuickRejection() {
                             step="0.1"
                             value={percentageLimit}
                             onChange={(e) => setPercentageLimit(e.target.value)}
+                            placeholder="e.g. 50"
+                            className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm"
+                        />
+                    </div>
+
+                    {/* SCLR Test Score */}
+                    <div>
+                        <label className="block mb-2 font-semibold text-gray-700 dark:text-gray-200">
+                            Scholarship Exam Score (≤) :
+                        </label>
+                        <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.1"
+                            value={testScoreLimit}
+                            onChange={(e) => setTestScoreLimit(e.target.value)}
                             placeholder="e.g. 50"
                             className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm"
                         />

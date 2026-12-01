@@ -52,6 +52,14 @@ const EducationalDetails = ({ student }) => (
                                 ? "Pending"
                                 : student.governmentScholarship === 2 ? "Yes" : "No"}
                         </TableRow>
+
+                        <TableRow label="Scholarship Test Score Percentage">
+                            {student.sclr_test_score === null ||
+                                student.sclr_test_score === undefined ||
+                                student.sclr_test_score === ""
+                                ? "Pending"
+                                : `${student.sclr_test_score}%`}
+                        </TableRow>
                     </tbody>
                 </table>
             </div>
