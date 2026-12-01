@@ -133,6 +133,7 @@ function TutorActionBar({ onAddTutor, handleSearch, tutors, onUploadComplete }) 
         try {
 
             const response = await fetch(`${apiUrl}/api/tutor/bulk-upload`, {
+                credentials: 'include',
                 method: 'POST',
                 body: formData
             });

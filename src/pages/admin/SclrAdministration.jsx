@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { Download, FileSpreadsheet } from "lucide-react";
+import { Download, Upload } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import FilterSection from "../../components/SclrAdministration/FilterSection";
@@ -326,6 +326,23 @@ function SclrAdministration() {
         }
     };
 
+    const handleDownloadTestScoreSample = () => {
+        try {
+            const sampleData = [
+                { registerNo: "SAMPLE001", sclr_test_score: 80 },
+                { registerNo: "SAMPLE002", sclr_test_score: 65 },
+            ];
+            const worksheet = XLSX.utils.json_to_sheet(sampleData);
+            worksheet["!cols"] = [{ wch: 18 }, { wch: 20 }];
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Test Scores");
+            XLSX.writeFile(workbook, "SCLR Test Scores Sample.xlsx");
+        } catch (error) {
+            console.error("Error downloading SCLR test score sample:", error);
+            alert("Failed to download the sample Excel file.");
+        }
+    };
+
     const isViewPage = location.pathname.endsWith("/view");
 
     const openAcceptModal = (student) => {
@@ -385,40 +402,26 @@ function SclrAdministration() {
 
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
 
-                        {/* Left Side Actions */}
-                        <div className="flex flex-wrap items-center gap-4">
+                        {/* Left Side File Upload */}
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                             <button
-                                onClick={handleDownloadExcel}
-                                className="inline-flex items-center justify-center px-4 py-2 text-sm lg:text-base font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150"
+                                type="button"
+                                onClick={handleDownloadTestScoreSample}
+                                className="inline-flex h-9 items-center justify-center whitespace-nowrap px-4 text-sm font-semibold text-white bg-orange-600 rounded-lg shadow-md hover:bg-orange-700 transition duration-150"
                             >
                                 <Download className="w-4 h-4 mr-2" />
-                                Download Excel
+                                Download Sample Excel
                             </button>
 
-                            <button
-                                className={primaryButtonClass}
-                                onClick={() => navigate(`/admin/rejectApplications`)}
-                            >
-                                Reject Ineligible Applications
-                            </button>
-                        </div>
-
-                        {/* Right Side File Upload */}
-                        <div className="flex items-center gap-3 w-full md:w-auto">
                             <label
                                 htmlFor="sclr-test-score-file"
-                                className="flex items-center gap-3 px-4 py-2.5 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-gray-800 transition min-w-0 flex-1 md:flex-initial md:w-64"
+                                className="inline-flex h-9 w-full sm:w-40 shrink-0 items-center justify-start gap-2 px-3 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+                                title={testScoreFile?.name || "Choose Excel file"}
                             >
-                                <FileSpreadsheet className="w-5 h-5 text-green-600 shrink-0" />
-
-                                <div className="flex flex-col min-w-0">
-                                    <span className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate">
-                                        {testScoreFile?.name || "Choose Excel file"}
-                                    </span>
-                                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                                        .xlsx or .xls
-                                    </span>
-                                </div>
+                                <Upload className="w-4 h-4 shrink-0" />
+                                <span className="truncate">
+                                    {testScoreFile?.name || "Choose Excel File"}
+                                </span>
                             </label>
 
                             <input
@@ -437,9 +440,27 @@ function SclrAdministration() {
                                 type="button"
                                 onClick={handleTestScoreUpload}
                                 disabled={!testScoreFile || isUploadingTestScores}
-                                className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition shrink-0"
+                                className="inline-flex h-9 w-full sm:w-40 shrink-0 items-center justify-center px-4 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
                             >
                                 {isUploadingTestScores ? "Uploading..." : "Upload"}
+                            </button>
+                        </div>
+
+                        {/* Right Side Actions */}
+                        <div className="flex flex-wrap items-center justify-start md:justify-end gap-4 w-full md:w-auto">
+                            <button
+                                onClick={handleDownloadExcel}
+                                className="inline-flex items-center justify-center px-4 py-2 text-sm lg:text-base font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150"
+                            >
+                                <Download className="w-4 h-4 mr-2" />
+                                Download Excel
+                            </button>
+
+                            <button
+                                className={primaryButtonClass}
+                                onClick={() => navigate(`/admin/rejectApplications`)}
+                            >
+                                Reject Ineligible Applications
                             </button>
                         </div>
 
