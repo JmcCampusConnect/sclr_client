@@ -23,10 +23,21 @@ function AcceptModal({ showAcceptModal, closeModal, selectedStudent, donors, onS
         { value: "Others", label: "Others" },
     ]
 
-    const amtTypeOptions = [
-        { value: "generalBal", label: "General" },
-        { value: "zakkathBal", label: "Zakkath" },
-    ]
+    const isMuslim = String(selectedStudent?.religion || "").trim().toLowerCase() === "muslim";
+    const amtTypeOptions = isMuslim
+        ? [
+            { value: "generalBal", label: "General" },
+            { value: "zakkathBal", label: "Zakkath" },
+        ]
+        : [
+            { value: "generalBal", label: "General" },
+        ];
+
+    useEffect(() => {
+        if (!isMuslim && amtType === "zakkathBal") {
+            setSclrType("");
+        }
+    }, [isMuslim, amtType]);
 
     // Reset all state when modal is opened or closed
     useEffect(() => {
@@ -96,6 +107,11 @@ function AcceptModal({ showAcceptModal, closeModal, selectedStudent, donors, onS
 
         if (!amount || !donorType || !amtType || !selectedDonor) {
             alert("Please fill all fields before adding scholarship.");
+            return;
+        }
+
+        if (!isMuslim && amtType === "zakkathBal") {
+            alert("Zakkath is not available for non-Muslim students.");
             return;
         }
 

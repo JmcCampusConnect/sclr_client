@@ -33,6 +33,7 @@ function SclrAdministration() {
         courseType: "all",
         year: "all",
         gender: "all",
+        religion: "all",
         stream: "all",
         specialCategories: ["All", "General", "Mu-addin", "Hazrath", "Father Mother Separated", "Father Expired", "Single Parent", "Orphan"]
     });
@@ -44,7 +45,7 @@ function SclrAdministration() {
 
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(100);
+    const [itemsPerPage] = useState(100);
     const [paginatedStudents, setPaginatedStudents] = useState([]);
 
     const fetchData = async () => {
@@ -132,6 +133,14 @@ function SclrAdministration() {
             });
         }
 
+        // Filter by religion (AND gate)
+        if (filters.religion !== "all") {
+            filtered = filtered.filter(student => {
+                const isMuslim = String(student.religion || "").trim().toLowerCase() === "muslim";
+                return filters.religion === "Muslims" ? isMuslim : !isMuslim;
+            });
+        }
+
         // Filter by stream (AND gate)
         if (filters.stream !== "all") {
             filtered = filtered.filter(student =>
@@ -191,12 +200,6 @@ function SclrAdministration() {
                 tableElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
-    };
-
-    // Handle items per page change
-    const handleItemsPerPageChange = (e) => {
-        setItemsPerPage(Number(e.target.value));
-        setCurrentPage(1);
     };
 
     // Download Excel function
@@ -279,6 +282,7 @@ function SclrAdministration() {
                 ["Course Type:", filters.courseType !== "all" ? filters.courseType : "All"],
                 ["Year:", filters.year !== "all" ? filters.year : "All"],
                 ["Gender:", filters.gender !== "all" ? filters.gender : "All"],
+                ["Religion:", filters.religion !== "all" ? filters.religion : "All"],
                 ["Stream:", filters.stream !== "all" ? filters.stream : "All"],
                 ["Search Term:", searchTerm || "None"],
                 ["Special Categories:", filters.specialCategories.filter(cat => cat !== "All").join(", ") || "All"],
@@ -399,7 +403,6 @@ function SclrAdministration() {
                         </h1>
                     </header>
 
-
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
 
                         {/* Left Side File Upload */}
@@ -465,7 +468,6 @@ function SclrAdministration() {
                         </div>
 
                     </div>
-
 
                     <FilterSection
                         filters={filters}

@@ -51,6 +51,12 @@ function FilterSection({ filters, setFilters }) {
         { value: "Women", label: "Women" },
     ]
 
+    const religionOptions = [
+        { value: "all", label: "All" },
+        { value: "Muslims", label: "Muslims" },
+        { value: "Non-Muslims", label: "Non-Muslims" },
+    ]
+
     const streamOptions = [
         { value: "all", label: "All" },
         { value: "Aided", label: "Aided" },
@@ -163,6 +169,15 @@ function FilterSection({ filters, setFilters }) {
                     name="gender"
                     options={genderOptions}
                     value={filters.gender}
+                    onChange={handleDropdownChange}
+                />
+
+                {/* Religion */}
+                <SearchDropdown
+                    label="Religion"
+                    name="religion"
+                    options={religionOptions}
+                    value={filters.religion}
                     onChange={handleDropdownChange}
                 />
 
